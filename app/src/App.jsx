@@ -10,8 +10,6 @@ const App = () => {
 
   const [data, setData] = useState(null);
   const [filteredData, setFilteredData] = useState(null);
-  const [loading, setloading] = useState(false);
-  const [error, setError] = useState(null);
   const [selectedBtn, setSelectedBtn] = useState("all");
 
 
@@ -19,8 +17,6 @@ const App = () => {
   useEffect(() => {
     const fetchFoodData = async () => {
 
-
-      setloading(true);
 
       try {
         const response = await fetch(BASE_URL);
@@ -32,7 +28,7 @@ const App = () => {
         setloading(false);
 
       } catch (error) {
-        setError("Unable to fetch data");
+
       }
     };
     fetchFoodData();
@@ -51,12 +47,13 @@ const App = () => {
       food.name.toLowerCase().includes(searchValue.toLowerCase())
     );
     setFilteredData(filter);
+  
 
   };
 
   const filterFood = (type) => {
     if (type === "all") {
-      setFilteredData(data)
+      setFilteredData(data); 
       setSelectedBtn("all");
       return;
     }
@@ -65,17 +62,30 @@ const App = () => {
       food.type.toLowerCase().includes(type.toLowerCase())
     );
 
-    setFilteredData(filter)
-    setSelectedBtn(type)
+    setFilteredData(filter);
+    setSelectedBtn(type);
 
+  };
 
-  }
+  const filterBtns = [
 
-
-
-  if (error) return <div>{error}</div>;
-  if (loading) return <div>loading...</div>;
-
+    {
+      name: "All",
+      type: "all",
+    },
+    {
+      name: "Breakfast",
+      type: "Breakfast",
+    },
+    {
+      name: "Lunch",
+      type: "Lunch",
+    },
+    {
+      name: "Dinner",
+      type: "Dinner",
+    },
+  ]
 
   return (
     <>
@@ -91,11 +101,17 @@ const App = () => {
         </TopContainer>
 
         <FilterContainer>
-          <Button onClick={() => filterFood("all")}>All</Button>
-          <Button onClick={() => filterFood("BreakFast")}>BreakFast</Button>
-          <Button onClick={() => filterFood("Lunch")}>Lunch</Button>
-          <Button onClick={() => filterFood("Dinner")}>Dinner</Button>
-        </FilterContainer> 
+          {
+            filterBtns.map((value) => (
+
+              <Button key={value.name} onClick={() => filterFood(value.type)}>
+                {value.name}                
+              </Button>
+
+            ))
+
+          }
+        </FilterContainer>
       </Container>
 
       <SearchResult data={filteredData} />
